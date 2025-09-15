@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Roulette Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b3d0b;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #pot {
+      margin: 10px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 400px;
+      height: 400px;
+      margin: 20px auto;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 8px solid gold;
+      background: #111;
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: transform 5s cubic-bezier(.17,.67,.83,.67);
+    }
+
+    .number {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      left: 50%;
+      top: 50%;
+      transform-origin: 0% 0%;
+      text-align: center;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    #ball {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 10px;
+      left: calc(50% - 10px);
+      z-index: 10;
+    }
+
+    #controls button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: gold;
+      color: black;
+      cursor: pointer;
+    }
+
+    #nextTable {
+      display: none;
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: crimson;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎡 Roulette Game 🎡</h1>
+  <div id="pot">Your Pot: $5000</div>
+
+  <div class="wheel-container">
+    <div id="ball"></div>
+    <div id="wheel" class="wheel"></div>
+  </div>
+
+  <div id="controls">
+    <button onclick="placeBet('red')">Bet $500 on Red</button>
+    <button onclick="placeBet('black')">Bet $500 on Black</button>
+    <button onclick="placeBet('green')">Bet $500 on 0 (Green)</button>
+  </div>
+
+  <h2 id="result"></h2>
+  <button id="nextTable" onclick="resetTable()">Next Table</button>
+
+  <script>
+    const wheel = document.getElementById("wheel");
+    const resultDiv = document.getElementById("result");
+    const potDiv = document.getElementById("pot");
+    const nextTableBtn = document.getElementById("nextTable");
+    const controls = document.getElementById("controls");
+
+    let pot = 5000;
+    let betChoice = null;
+    let betAmount = 500;
+
+    // Roulette numbers with colors
+    const numbers = [
+      {num: "0", color: "green"},
+      {num: "32", color: "red"}, {num: "15", color: "black"},
+      {num: "19", color: "red"}, {num: "4", color: "black"},
+      {num: "21", color: "red"}, {num: "2", color: "black"},
+      {num: "25", color: "red"}, {num: "17", color: "black"},
+      {num: "34", color: "red"}, {num: "6", color: "black"},
+      {num: "27", color: "red"}, {num: "13", color: "black"},
+      {num: "36", color: "red"}, {num: "11", color: "black"},
+      {num: "30", color: "red"}, {num: "8", color: "black"},
+      {num: "23", color: "red"}, {num: "10", color: "black"},
+      {num: "5", color: "red"}, {num: "24", color: "black"},
+      {num: "16", color: "red"}, {num: "33", color: "black"},
+      {num: "1", color: "red"}, {num: "20", color: "black"},
+      {num: "14", color: "red"}, {num: "31", color: "black"},
+      {num: "9", color: "red"}, {num: "22", color: "black"},
+      {num: "18", color: "red"}, {num: "29", color: "black"},
+      {num: "7", color: "red"}, {num: "28", color: "black"},
+      {num: "12", color: "red"}, {num: "35", color: "black"},
+      {num: "3", color: "red"}, {num: "26", color: "black"}
+    ];
+
+    // Place numbers evenly around the circle
+    numbers.forEach((n, i) => {
+      let angle = (360 / numbers.length) * i;
+      let el = document.createElement("div");
+      el.className = "number";
+      el.style.transform = `rotate(${angle}deg) translate(-170px) rotate(-${angle}deg)`;
+      el.style.color = n.color;
+      el.innerText = n.num;
+      wheel.appendChild(el);
+    });
+
+    function placeBet(choice) {
+      if (pot < betAmount) {
+        alert("Not enough money!");
+        return;
+      }
+      pot -= betAmount;
+      potDiv.innerText = `Your Pot: $${pot}`;
+      betChoice = choice;
+      spinWheel();
+    }
+
+    function spinWheel() {
+      controls.style.display = "none";
+      resultDiv.innerText = "";
+
+      let spinDeg = Math.floor(Math.random() * 360) + 1800; // at least 5 spins
+      wheel.style.transform = `rotate(${spinDeg}deg)`;
+
+      setTimeout(() => {
+        let winningIndex = Math.floor(((360 - (spinDeg % 360)) / (360/numbers.length))) % numbers.length;
+        let winner = numbers[winningIndex];
+        resultDiv.innerText = `Result: ${winner.num} (${winner.color})`;
+
+        if ((betChoice === winner.color) || (betChoice === "green" && winner.color === "green")) {
+          let multiplier = betChoice === "green" ? 14 : 2;
+          let winAmount = betAmount * multiplier;
+          pot += winAmount;
+          resultDiv.innerText += ` 🎉 You win $${winAmount}!`;
+        } else {
+          resultDiv.innerText += ` ❌ You lose $${betAmount}.`;
+        }
+
+        potDiv.innerText = `Your Pot: $${pot}`;
+        nextTableBtn.style.display = "block";
+      }, 5200);
+    }
+
+    function resetTable() {
+      nextTableBtn.style.display = "none";
+      controls.style.display = "block";
+      resultDiv.innerText = "";
+    }
+  </script>
+
+</body>
+</html>
